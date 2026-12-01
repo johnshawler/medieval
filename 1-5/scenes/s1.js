@@ -60,7 +60,7 @@
         ...key([X.poet - 0.2, 1.3, 0, 14, 6, 7.6], [X.poet - 0.2, 1.3, 0, 15, 2.5, 7.4], T.b[2], T.b[3]),
         ...key([0, 1.2, 0.4, 16, -4, 10.6], [0, 1.2, 0.4, 17, -1, 10.3], T.b[3], T.b[4]),
         [T.b[4] + 2 * F, [0, 1.55, -0.2, 15, 0, 13.4], 'inOutQuint'], [T.play, [0, 1.55, -0.2, 16, 1.5, 13.0], 'linear'],
-        [T.play + 0.02, [0, 1.45, -0.1, 16, 0, 13.4], 'linear'], [T.quiz + 1, [0, 1.45, -0.1, 16, 0, 13.4]]]);   // for the check: level, a little wider, clear of the question
+        [T.play + 0.02, [0, 0.62, 0.5, 18, 0, 13.6], 'linear'], [T.quiz + 1, [0, 0.62, 0.5, 18, 0, 13.6]]]);   // for the check: everything above the clue card at the bottom, the wall top cropped
 
       const DIST = [8.5, 7.5, 7.5, 10.4], END = 13.2, L = (d) => ({ height: 0.072 * d, cap: 0.047 * d });   // lettering scales with the framing
       TEXT.slice(0, 4).forEach((s, i) => { W.label({ word: s.word }, i ? T.b[i] + 3 * F : -1, T.b[i + 1] - 5 * F, [-0.5, 0.68, 0.4], null, { height: L(DIST[i]).height, look: T.b[i] + 1.0 });

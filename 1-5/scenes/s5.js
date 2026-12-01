@@ -32,7 +32,7 @@
     ],
     quiz: { key: T.quiz, prompt: 'Read the staff.', how: 'The sheet is posed with Guido’s four lines and his six notes, names hidden. Four note names come up one at a time in shuffled order (re, fa, la, ut): tap that note. Then two choices: how singers learned a new chant before Guido, and how many lines his staff had.', points: 6 },
     check: [
-      { type: 'match', low: true, prompt: 'Tap the note Guido gave this name.', names: Object.fromEntries(NAMES.map((n, i) => ['n' + i, ['1st', '2nd', '3rd', '4th', '5th', '6th'][i] + ' note' + (i === 0 ? ' (lowest)' : i === 5 ? ' (highest)' : '')])),
+      { type: 'match', prompt: 'Tap the note Guido gave this name.', names: Object.fromEntries(NAMES.map((n, i) => ['n' + i, ['1st', '2nd', '3rd', '4th', '5th', '6th'][i] + ' note' + (i === 0 ? ' (lowest)' : i === 5 ? ' (highest)' : '')])),
         clues: [['re', 'n1'], ['fa', 'n3'], ['la', 'n5'], ['ut', 'n0']] },
       { type: 'choice', low: true, prompt: 'Before Guido, how did singers learn a chant?', options: ['by ear', 'from the page'], answer: 0 },
       { type: 'choice', low: true, prompt: 'How many lines did Guido’s staff have?', options: ['4', '5', '6'], answer: 0 },
