@@ -50,7 +50,7 @@ def main():
         code = open(f, encoding='utf-8').read()
         assert '</script' not in code, f
         parts += f'<script>(window.__parts = window.__parts || []).push(function () {{\n{code}\n}});</script>\n'
-    config = {'id': ident, 'deck': deck['deck'], 'name': deck.get('name', 'Bell ringer'), 'hub': deck.get('hub'), 'label': lab, 'slides': use}
+    config = {'id': ident, 'deck': deck['deck'], 'name': deck.get('name', 'Bell ringer'), 'hub': deck.get('hub'), 'turnIn': deck.get('turnIn'), 'label': lab, 'slides': use}
     page = open('bell/player.html', encoding='utf-8').read()
     page = page.replace('<!--TITLE-->', f'Bell ringer · {lab}')
     page = page.replace('<!--HEADING-->', f'{deck["deck"]}<small>Bell ringer · {lab}</small>')

@@ -7,6 +7,7 @@ class covered. Built from the kit in [johnshawler/50s](https://github.com/johnsh
 | Bell ringer | Live at | Games |
 |---|---|---|
 | Slides 6–8 | https://johnshawler.com/medieval/6-8/ | 6 Stack the Voices · 7 Minstrel's Road · 8 Genre Fair |
+| Slide 9 | https://johnshawler.com/medieval/9/ | 9 The String Maker |
 
 ## Daily use
 
@@ -26,6 +27,9 @@ is needed for a new bell ringer.
   hub words from `deck.json` on the gold band round it) instead of a giant 45, and a horse-drawn covered wagon instead
   of the 1950s car. The player says "Set off", plays hoofbeats for the drive, and has no record crackle.
 - Progress is saved under `medieval-bell-<slides>` keys.
+- `bell/player.html` carries the 1950s sound fix (johnshawler/50s 352cc8d): sounds are placed on the audio clock, the room
+  tone is kept only a few seconds ahead, a tap wakes a paused audio context, a silent media element keeps sound on
+  with an iPhone or iPad on silent, and the score card fits one screen with the `turnIn` line from `deck.json`.
 - `bell/board.html` takes the hub label from `deck.json`.
 
 ## Tools

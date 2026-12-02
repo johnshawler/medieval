@@ -79,6 +79,18 @@ button:disabled{cursor:default}
 .list .m{flex:none;width:1.4em;font-weight:800;text-align:center}
 .list .y .m{color:var(--good)} .list .n .m{color:var(--bad)}
 .list small{display:block;color:var(--soft)}
+.sheet.wide{max-width:1120px;padding:16px 20px}
+.cardhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 24px}
+.cardhead p{margin:2px 0}
+.shot{background:var(--mustard);border-radius:10px;padding:8px 14px;font:600 18px/1.25 "Fredoka";margin:10px 0 6px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px 18px}
+.blk h3{font:600 15px "Fredoka";margin:8px 0 2px;color:var(--slate)}
+.blk ul{list-style:none;margin:0;padding:0}
+.blk li{display:flex;gap:6px;padding:3px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.3}
+.blk .m{flex:none;width:1.2em;font-weight:800;text-align:center}
+.blk .y .m{color:var(--good)} .blk .n .m{color:var(--bad)}
+.blk small{display:block;color:var(--bad)}
+.big.sm{font-size:15px;padding:8px 14px}
 textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid var(--line);padding:8px}
 /* phones in portrait: the picture on top, the tray below it */
 @media (max-aspect-ratio: 5/4){
@@ -181,20 +193,50 @@ let last = 0;
 (function frame(ms) { if (ms - last > 30) { last = ms; S.seek(now()); } requestAnimationFrame(frame); })(0);
 
 // ---------------------------------------------------------------- sound: one kit for the whole session
-let K2 = null, mute = null, SOUND_ON = true;
+// Every sound is placed on the AUDIO clock: a game time g becomes "now on the audio clock + (g - now on the game
+// clock)", so sounds land on their picture even if the two clocks drift (a slow audio device, a paused tab).
+// The room tone is kept only a few seconds ahead, never scheduled for the whole session.
+let AU = null, SOUND_ON = true;
 try { SOUND_ON = localStorage.getItem('medieval-bell-sound') !== 'off'; } catch (e) {}
-function sound() {
-  if (K2) return K2;
+function audio() {
+  if (AU) { if (AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); return AU; }
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    mute = ctx.createGain(); mute.gain.value = SOUND_ON ? 1 : 0; mute.connect(ctx.destination);
-    K2 = window.SOUND.kit(ctx, { start: now(), delay: 0.03, dest: mute });
-    const t = now(); K2.bed('room', t, t + 1800, { gain: 0.6 });
-  } catch (e) { K2 = null; }
-  return K2;
+    const out = ctx.createGain(); out.gain.value = SOUND_ON ? 1 : 0; out.connect(ctx.destination);
+    const kit = window.SOUND.kit(ctx, { start: 0, delay: 0, dest: out });
+    const base = ctx.currentTime;
+    const at = (g) => ctx.currentTime - base + 0.05 + (g - now());      // game time -> the kit's own clock
+    const k = {
+      play: (name, g, o) => kit.play(name, at(g), o),
+      tone: (g, p) => kit.tone(at(g), p),
+      noise: (g, p) => kit.noise(at(g), p),
+      music: (name, g0, g1, p) => { const a = at(g0); kit.music(name, a, a + (g1 - g0), p); },
+      bed: (name, g0, g1, p) => { const a = at(g0); kit.bed(name, a, a + (g1 - g0), p); },
+      withMinor: kit.withMinor, hz: kit.hz, vo: false,
+    };
+    AU = { ctx, out, k, ambTo: 0 };
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    // iPhone and iPad: a silent media element moves Web Audio onto the playback channel, so the ring/silent
+    // switch does not mute the game
+    try { const el = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'); el.loop = true; el.play().catch(() => {}); AU.el = el; } catch (e) {}
+    ambience();
+  } catch (e) { console.warn('no audio', e); AU = null; }
+  return AU;
 }
-const sfx = (fn) => { const k = sound(); if (k) try { fn(k); } catch (e) { console.warn(e); } };
-$('#snd').onclick = () => { SOUND_ON = !SOUND_ON; try { localStorage.setItem('medieval-bell-sound', SOUND_ON ? 'on' : 'off'); } catch (e) {} if (mute) mute.gain.value = SOUND_ON ? 1 : 0; sndLabel(); };
+function ambience() {
+  if (!AU || !store.started) return;
+  const k = AU.k, end = now() + 10;
+  while (AU.ambTo < end) {
+    const g0 = Math.max(AU.ambTo, now()), len = 5;
+    k.noise(g0, { dur: len + 0.4, color: 'brown', filter: 'lowpass', f: 320, gain: 0.07, a: 0.35, hold: len - 0.3, bus: 'amb' });
+    AU.ambTo = g0 + len;
+  }
+}
+setInterval(ambience, 2500);
+const sfx = (fn) => { const a = audio(); if (a) try { fn(a.k); } catch (e) { console.warn(e); } };
+// any tap or key wakes a context the browser has paused
+for (const ev of ['pointerdown', 'keydown', 'touchend']) document.addEventListener(ev, () => { if (AU && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}); }, { passive: true });
+$('#snd').onclick = () => { SOUND_ON = !SOUND_ON; try { localStorage.setItem('medieval-bell-sound', SOUND_ON ? 'on' : 'off'); } catch (e) {} if (AU) AU.out.gain.value = SOUND_ON ? 1 : 0; else if (SOUND_ON && store.started) audio(); sndLabel(); };
 const sndLabel = () => { $('#snd').textContent = SOUND_ON ? '🔊 Sound' : '🔇 Muted'; $('#snd').setAttribute('aria-pressed', String(SOUND_ON)); };
 sndLabel();
 
@@ -245,13 +287,13 @@ function titleScreen() {
 
 function begin(resumed) {
   const t = now();
-  sfx((k) => { k.play('tock', t, { gain: 0.5, f: 700 }); k.play('whoosh', t + 0.1, { gain: 0.4, dur: 1.2 }); });
   // restore answers from an earlier visit: they are already played out
   for (const x of QS) { const a = store.answers[x.id]; if (a) G.ans[x.id] = { t: -100, ok: a.ok, value: a.value }; }
   const firstOpen = QS.find((x) => !store.answers[x.id]);
   games.forEach((g, k) => { if (QS.filter((x) => x.k === k).every((x) => store.answers[x.id])) G.done[k] = -100; });
   if (!firstOpen) { G.start = -100; G.at = games.length - 1; G.dusk = -100; showCard(); return; }
   G.at = firstOpen.k; G.start = t;
+  sfx((k) => { k.play('tock', t, { gain: 0.5, f: 700 }); k.play('whoosh', t + 0.1, { gain: 0.4, dur: 1.2 }); });
   setCap('Here we go', 'The wagon sets off…');
   later(2.9, () => stopIntro(firstOpen.k));
 }
@@ -354,19 +396,22 @@ function showCard() {
   cap.hidden = true; tray.innerHTML = ''; G.cur = null; dots();
   const n = QS.length, c = QS.filter((x) => store.answers[x.id] && store.answers[x.id].ok).length;
   const when = new Date(store.finished || Date.now()).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-  let list = '', lastK = -1;
-  QS.forEach((x, i) => {
-    if (x.k !== lastK) { list += `<h3>Slide ${x.g.slide} · ${esc(x.g.title)}</h3>`; lastK = x.k; }
-    const a = store.answers[x.id], ok = a && a.ok;
-    list += `<li class="${ok ? 'y' : 'n'}"><span class="m">${ok ? '✓' : '✗'}</span><span>${i + 1}. ${esc(summary(x.q))}${a && !ok ? `<small>You answered: ${esc(said(x.q, a.value))}</small>` : ''}</span></li>`;
-  });
-  $('#cardSheet').innerHTML = `<h2 class="fd">Score card</h2>
-    <p><b>${esc(store.name)}</b> · ${esc(when)} · Attempt ${store.attempt}</p>
-    <p class="score">${c} of ${n} correct · ${Math.round(c / n * 100)}%</p>
-    <p class="soft">Show this card to your teacher, or copy it and turn it in.</p>
-    <div class="row" style="margin-top:10px"><button class="big" id="copy">Copy results as text</button><button class="big alt" id="again">Start over</button></div>
-    <textarea id="out" readonly hidden aria-label="Results as text"></textarea>
-    <ul class="list">${list}</ul>`;
+  // one block per slide, laid out in columns so the whole card fits on one screen for a screenshot
+  const blocks = games.map((g, k) => {
+    const items = QS.filter((x) => x.k === k).map((x) => {
+      const a = store.answers[x.id], ok = a && a.ok, i = QS.indexOf(x) + 1;
+      return `<li class="${ok ? 'y' : 'n'}"><span class="m">${ok ? '✓' : '✗'}</span><span>${i}. ${esc(summary(x.q))}${a && !ok ? `<small>You answered: ${esc(said(x.q, a.value))}</small>` : ''}</span></li>`;
+    }).join('');
+    return `<div class="blk"><h3>Slide ${g.slide} · ${esc(g.title)}</h3><ul>${items}</ul></div>`;
+  }).join('');
+  $('#cardSheet').classList.add('wide');
+  $('#cardSheet').innerHTML = `<div class="cardhead"><div><h2 class="fd">Score card</h2>
+    <p><b>${esc(store.name)}</b> · ${esc(when)} · Attempt ${store.attempt}</p></div>
+    <p class="score">${c} of ${n} correct · ${Math.round(c / n * 100)}%</p></div>
+    <p class="shot">${esc(CONFIG.turnIn || 'Take a screenshot here and attach it to your Schoology assignment.')}</p>
+    <div class="blocks">${blocks}</div>
+    <div class="row" style="margin-top:12px"><button class="big alt sm" id="copy">Copy results as text</button><button class="big alt sm" id="again">Start over</button></div>
+    <textarea id="out" readonly hidden aria-label="Results as text"></textarea>`;
   $('#card').hidden = false;
   $('#copy').onclick = async () => { const text = resultsText(), out = $('#out'); out.value = text; out.hidden = false; out.select(); try { await navigator.clipboard.writeText(text); $('#copy').textContent = 'Copied ✓'; } catch (e) { $('#copy').textContent = 'Select the text below and copy it'; } };
   $('#again').onclick = () => { if (!confirm(`Start over? This will be attempt ${store.attempt + 1}. Your teacher sees the attempt number.`)) return; const name = store.name; store = fresh(store.attempt + 1); store.name = name; save(); location.reload(); };
