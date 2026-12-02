@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title><!--TITLE--></title>
+<meta name="description" content="A graded bell ringer: one Tiny Diorama game per slide, every question marked correct or incorrect.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#b4d2de;--card:#fbf6ec;--ink:#272b36;--soft:#5d6575;--slate:#44718a;--accent:#e9573f;--mustard:#f0b040;--good:#2f8a5f;--bad:#c0473b;--line:#e3dccd;--u:12px}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+.fd{font-family:"Fredoka",system-ui,sans-serif}
+#app{height:100%;display:flex;flex-direction:column;align-items:center}
+.bar{width:100%;display:flex;align-items:center;gap:10px 16px;padding:8px 14px;flex-wrap:wrap}
+.bar h1{margin:0;font:600 20px/1.1 "Fredoka",sans-serif}
+.bar h1 small{display:block;font:500 13px system-ui;color:var(--soft)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;flex:1;justify-content:center;min-width:120px}
+.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(39,43,54,.15)}
+.dots i.y{background:var(--good)} .dots i.n{background:var(--bad)} .dots i.c{box-shadow:0 0 0 2px var(--ink)}
+.bar .r{display:flex;gap:8px;align-items:center}
+.pill{background:var(--card);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.btn{border:0}
+#wrap{position:relative;width:100%;flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center}
+#stage{position:relative;aspect-ratio:16/9;width:min(100%,calc((100dvh - 64px) * 16 / 9));border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(39,43,54,.18);background:#9fbccb}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#cv.hand{cursor:pointer}
+.ov{position:absolute;font-size:calc(var(--u) * 1.45)}
+.cap{left:2.2%;top:3.5%;max-width:62%;background:rgba(251,246,236,.96);border-radius:.8em;padding:.5em .8em .55em;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.cap .k{display:block;font:600 .78em/1.1 "Fredoka";color:var(--accent);letter-spacing:.03em;text-transform:uppercase;margin-bottom:.2em}
+.cap .p{font:500 1.05em/1.25 "Fredoka"}
+.fb{right:2.2%;top:3.5%;max-width:34%;border-radius:.8em;padding:.45em .8em;font:500 1em/1.25 "Fredoka";color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
+.fb b{display:block;font-size:1.15em}
+.fb.y{background:var(--good)} .fb.n{background:var(--bad)}
+.fb.show{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(-10px) scale(.92);opacity:0}}
+.tray{left:2%;right:2%;bottom:3%;display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;align-items:center}
+.item{background:var(--card);border-radius:.7em;padding:.45em .8em;font:600 1.05em/1.2 "Fredoka";box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;gap:.5em;max-width:100%}
+.item i{width:1.1em;height:1.1em;border-radius:50%;flex:none;box-shadow:0 0 0 .22em #1d1f26}
+.opt{border:0;background:var(--card);border-radius:.7em;padding:.45em .85em;font:500 .98em/1.2 "Fredoka";box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .08s}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt[aria-pressed="true"]{background:var(--ink);color:#fff}
+.opt.go{background:var(--accent);color:#fff;font-weight:600}
+.opt:disabled{opacity:.55}
+.opt.sw{color:var(--ink)}
+.field{border:0;border-radius:.7em;padding:.45em .8em;font:500 1.05em "Fredoka";width:12em;box-shadow:inset 0 0 0 2px var(--slate)}
+.note{background:rgba(251,246,236,.92);border-radius:.6em;padding:.3em .7em;font-size:.82em;color:var(--soft)}
+.count{background:var(--card);border-radius:.7em;padding:.4em .8em;font:600 1em "Fredoka"}
+.count span{color:var(--accent)}
+.pad{width:2.6em;height:2.6em;border-radius:50%;border:0;background:var(--card);font:600 1.3em "Fredoka";box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.pad[aria-pressed="true"]{background:var(--accent);color:#fff}
+.pad.hit{transform:scale(1.15);box-shadow:0 0 0 .3em var(--mustard)}
+.screen{position:absolute;inset:0;display:grid;place-items:center;background:rgba(39,43,54,.25);padding:3%}
+.screen[hidden]{display:none}
+.sheet{background:var(--card);border-radius:18px;padding:22px 24px;max-width:640px;width:100%;max-height:100%;overflow:auto;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.sheet h2{margin:0 0 4px;font:600 clamp(26px,4vw,40px)/1.05 "Fredoka"}
+.sheet h2 span{color:var(--accent)}
+.sheet p{margin:6px 0}
+.sheet .soft{color:var(--soft)}
+.sheet label{display:block;font-weight:700;margin:14px 0 6px}
+.sheet .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sheet input{border:0;border-radius:12px;padding:11px 14px;font:500 20px "Fredoka";flex:1 1 220px;min-width:0;max-width:360px;box-shadow:inset 0 0 0 2px var(--slate);background:#fff}
+.big{border:0;border-radius:12px;padding:12px 20px;font:600 18px "Fredoka";background:var(--accent);color:#fff;box-shadow:0 4px 0 #b8402c}
+.big.alt{background:#fff;color:var(--ink);box-shadow:0 4px 0 #cfc6b4}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #b8402c}
+.err{color:var(--bad);min-height:1.3em;font-size:14px;margin:6px 0 0}
+.score{font:600 30px "Fredoka";color:var(--slate);margin:6px 0 2px}
+.list{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
+.list h3{font:600 15px "Fredoka";margin:12px 0 4px;color:var(--slate)}
+.list li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.list .m{flex:none;width:1.4em;font-weight:800;text-align:center}
+.list .y .m{color:var(--good)} .list .n .m{color:var(--bad)}
+.list small{display:block;color:var(--soft)}
+textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid var(--line);padding:8px}
+/* phones in portrait: the picture on top, the tray below it */
+@media (max-aspect-ratio: 5/4){
+  body{overflow:auto}
+  #wrap{flex-direction:column;align-items:center;justify-content:flex-start}
+  #stage{width:100%;border-radius:0;overflow:visible}
+  .ov{font-size:15px}
+  .cap{position:relative;left:auto;top:auto;max-width:none;margin:8px;box-shadow:none}
+  .fb{position:fixed;top:8px;left:8px;right:8px;max-width:none;z-index:6}
+  .tray{position:relative;left:auto;right:auto;bottom:auto;margin:6px 8px 20px}
+  #holder{width:100%}
+  .screen{position:fixed;z-index:5;background:rgba(39,43,54,.45)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <h1><!--HEADING--></h1>
+    <div class="dots" id="dots" aria-label="Questions"></div>
+    <div class="r"><span class="pill" id="clock" hidden></span><button class="pill btn" id="snd" type="button" aria-pressed="true">🔊 Sound</button></div>
+  </header>
+  <div id="wrap">
+    <div id="holder" style="display:contents">
+      <div id="stage">
+        <canvas id="cv" aria-label="A little 3D town on a turntable. You can tap things in it, or use the buttons."></canvas>
+        <div class="screen" id="title"><div class="sheet" id="titleSheet"></div></div>
+        <div class="screen" id="card" hidden><div class="sheet" id="cardSheet"></div></div>
+      </div>
+      <div class="ov cap" id="cap" hidden><span class="k" id="capK"></span><span class="p" id="capP"></span></div>
+      <div class="ov fb" id="fb" role="status" aria-live="polite"></div>
+      <div class="ov tray" id="tray"></div>
+    </div>
+  </div>
+</div>
+<noscript><p style="padding:20px">This bell ringer needs JavaScript.</p></noscript>
+<!--PARTS-->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+window.THREE = THREE;
+for (const f of window.__parts) f();
+const CONFIG = /*CONFIG*/{ "id": "test", "deck": "Pop Music of the 1950s", "label": "Slides 2-7", "slides": [2, 3, 4, 5, 6, 7] }/*END*/;
+
+// ---------------------------------------------------------------- the games and their questions
+const games = CONFIG.slides.map((n) => window.BELL.games[n]).filter(Boolean);
+const QS = [];
+games.forEach((g, k) => g.questions.forEach((q) => QS.push({ g, k, q, id: 's' + g.slide + '-' + q.id })));
+const byId = Object.fromEntries(QS.map((x) => [x.id, x]));
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const label = (q, id) => { const o = (q.options || []).find((o) => o.id === String(id)); return o ? o.label.replace(/^\S+\s(?=[A-Z])/u, (m) => (/^[A-Za-z]/.test(m) ? m : '')) : String(id); };
+
+// grading: every question is simply correct or incorrect
+const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+function grade(q, v) {
+  if (q.kind === 'choose') return String(v) === String(q.answer);
+  if (q.kind === 'type') { const s = norm(v), ok = [q.answer].concat(q.accept || []).map(norm); return s.length >= 3 && ok.some((a) => s === a || s === a + 's' || (a.length >= 5 && (lev(s, a) <= 2 || lev(s, a + 's') <= 2))); }
+  if (q.kind === 'pick' || q.kind === 'beats') return sameSet(v.map(String), q.answer.map(String));
+  if (q.kind === 'count') return v.length >= q.range[0] && v.length <= q.range[1];
+  return false;
+}
+function summary(q) {   // the line on the score card: the question and its right answer
+  if (q.kind === 'choose') return q.item ? `${q.item.text} → ${label(q, q.answer)}` : `${q.prompt} ${label(q, q.answer)}`;
+  if (q.kind === 'type') return `Key word: ${q.answer}`;
+  if (q.kind === 'pick') return `${q.prompt.replace(/[.:]?\s*$/, '')}: ${q.answer.map((x) => label(q, x)).join(', ')}`;
+  if (q.kind === 'count') return `${q.prompt.split('?')[0]}? About ${Math.round(q.answer / q.total * 100)}% (${q.answer} of ${q.total})`;
+  if (q.kind === 'beats') return `Backbeat: beats ${q.answer.join(' and ')}`;
+  return q.prompt;
+}
+function said(q, v) {   // what the student gave, for an incorrect answer
+  if (q.kind === 'choose') return label(q, v);
+  if (q.kind === 'type') return `“${v}”`;
+  if (q.kind === 'pick') return v.map((x) => label(q, x)).join(', ');
+  if (q.kind === 'count') return `${v.length} of ${q.total} (${Math.round(v.length / q.total * 100)}%)`;
+  if (q.kind === 'beats') return 'beats ' + v.join(' and ');
+  return String(v);
+}
+
+// ---------------------------------------------------------------- saved progress (this device only)
+const KEY = 'medieval-bell-' + CONFIG.id;
+const fresh = (attempt) => ({ v: 1, name: '', attempt, started: null, finished: null, answers: {} });
+let store; try { store = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!store || store.v !== 1) store = fresh(1);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
+
+// ---------------------------------------------------------------- the 3D world
+const style = window.BELL.makeStyle(games, { hub: CONFIG.hub });
+let world = null; const build0 = style.build; style.build = (S) => (world = build0.call(style, S));
+const T0 = performance.now(), now = () => (performance.now() - T0) / 1000 + 1;
+window.G = window.BELL.blankG();
+const G = window.G;
+const canvas = $('#cv');
+const S = await window.K.run(canvas, style, { samples: 1, width: 1280, height: 720 });
+world.setLiveTilt(5);
+window.seek = (t) => S.seek(t);
+let last = 0;
+(function frame(ms) { if (ms - last > 30) { last = ms; S.seek(now()); } requestAnimationFrame(frame); })(0);
+
+// ---------------------------------------------------------------- sound: one kit for the whole session
+let K2 = null, mute = null, SOUND_ON = true;
+try { SOUND_ON = localStorage.getItem('medieval-bell-sound') !== 'off'; } catch (e) {}
+function sound() {
+  if (K2) return K2;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    mute = ctx.createGain(); mute.gain.value = SOUND_ON ? 1 : 0; mute.connect(ctx.destination);
+    K2 = window.SOUND.kit(ctx, { start: now(), delay: 0.03, dest: mute });
+    const t = now(); K2.bed('room', t, t + 1800, { gain: 0.6 }); K2.bed('vinyl', t, t + 1800, { gain: 0.8 });
+  } catch (e) { K2 = null; }
+  return K2;
+}
+const sfx = (fn) => { const k = sound(); if (k) try { fn(k); } catch (e) { console.warn(e); } };
+$('#snd').onclick = () => { SOUND_ON = !SOUND_ON; try { localStorage.setItem('medieval-bell-sound', SOUND_ON ? 'on' : 'off'); } catch (e) {} if (mute) mute.gain.value = SOUND_ON ? 1 : 0; sndLabel(); };
+const sndLabel = () => { $('#snd').textContent = SOUND_ON ? '🔊 Sound' : '🔇 Muted'; $('#snd').setAttribute('aria-pressed', String(SOUND_ON)); };
+sndLabel();
+
+// ---------------------------------------------------------------- layout: overlay text scales with the picture
+const stage = $('#stage'), holder = $('#holder');
+function fit() {
+  const stacked = window.matchMedia('(max-aspect-ratio: 5/4)').matches;
+  for (const id of ['cap', 'fb', 'tray']) { const el = $('#' + id); if (stacked) { if (el.parentElement !== holder) holder.appendChild(el); } else if (el.parentElement !== stage) stage.appendChild(el); }
+  holder.style.display = stacked ? 'block' : 'contents';
+  stage.style.setProperty('--u', stage.clientWidth / 100 + 'px');
+}
+window.addEventListener('resize', fit); fit();
+
+// ---------------------------------------------------------------- the header: one dot per question, and a clock
+function dots() {
+  $('#dots').innerHTML = QS.map((x) => { const a = store.answers[x.id]; return `<i class="${a ? (a.ok ? 'y' : 'n') : ''}${G.cur === x.id ? ' c' : ''}" title="${esc(x.g.title)}"></i>`; }).join('');
+}
+setInterval(() => {
+  const c = $('#clock'); if (!store.started) { c.hidden = true; return; }
+  const s = Math.floor(((store.finished || Date.now()) - store.started) / 1000); c.hidden = false; c.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}, 1000);
+
+// ---------------------------------------------------------------- the flow: title, stops, drives, finale, score card
+const cap = $('#cap'), tray = $('#tray'), fb = $('#fb');
+const setCap = (k, p) => { cap.hidden = false; $('#capK').textContent = k; $('#capP').textContent = p; };
+const later = (s, fn) => setTimeout(fn, s * 1000);
+let busy = false;
+
+function titleScreen() {
+  const n = QS.length, back = store.started && !store.finished;
+  $('#titleSheet').innerHTML = `<h2 class="fd"><span>${esc(CONFIG.name || 'Bell ringer')}</span></h2>
+    <p class="soft">Bell ringer · ${esc(CONFIG.deck)} · ${esc(CONFIG.label)}</p>
+    <p>Drive the little town on the turntable, one stop per slide. <b>${n} questions</b>, each marked <b>correct or incorrect</b> on your first try.</p>
+    ${back ? `<p><b>Welcome back, ${esc(store.name)}</b><br>You have answered ${Object.keys(store.answers).length} of ${n}.</p><div class="row"><button class="big" id="go">Keep going ▶</button></div>`
+      : `<label for="nm">Your name <span class="soft" style="font-weight:400">(first name and last initial)</span></label>
+    <div class="row"><input id="nm" maxlength="40" autocomplete="off" value="${esc(store.name || '')}"><button class="big" id="go">Drop the needle ▶</button></div><p class="err" id="er" aria-live="polite"></p>`}
+    <p class="soft" style="font-size:14px;margin-top:14px">Tap things in the picture or use the buttons. Turn your sound on.</p>`;
+  const go = () => {
+    if (!back) {
+      const v = ($('#nm').value || '').trim().replace(/\s+/g, ' ');
+      if (v.length < 2) { $('#er').textContent = 'Type your name to start.'; $('#nm').focus(); return; }
+      store.name = v; store.started = Date.now(); save();
+    }
+    $('#title').hidden = true; begin(back);
+  };
+  $('#go').onclick = go; const nm = $('#nm'); if (nm) nm.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+}
+
+function begin(resumed) {
+  const t = now();
+  sfx((k) => { k.play('tock', t, { gain: 0.5, f: 700 }); k.play('whoosh', t + 0.1, { gain: 0.4, dur: 1.2 }); });
+  // restore answers from an earlier visit: they are already played out
+  for (const x of QS) { const a = store.answers[x.id]; if (a) G.ans[x.id] = { t: -100, ok: a.ok, value: a.value }; }
+  const firstOpen = QS.find((x) => !store.answers[x.id]);
+  games.forEach((g, k) => { if (QS.filter((x) => x.k === k).every((x) => store.answers[x.id])) G.done[k] = -100; });
+  if (!firstOpen) { G.start = -100; G.at = games.length - 1; G.dusk = -100; showCard(); return; }
+  G.at = firstOpen.k; G.start = t;
+  setCap('Here we go', 'The needle drops…');
+  later(2.9, () => stopIntro(firstOpen.k));
+}
+
+function stopIntro(k) {
+  const g = games[k];
+  setCap(`${k + 1} · ${g.title} · Slide ${g.slide}`, '');
+  ask(QS.find((x) => x.k === k && !store.answers[x.id]));
+}
+
+function ask(x) {
+  G.cur = x.id; dots();
+  const q = x.q, g = x.g;
+  setCap(`${x.k + 1} · ${g.title} · Slide ${g.slide}`, q.prompt);
+  fb.className = 'ov fb'; busy = false;
+  let html = '';
+  if (q.item) html += `<div class="item">${q.item.swatch ? `<i style="background:${q.item.swatch}"></i>` : ''}<span>${esc(q.item.text)}</span></div>`;
+  if (q.kind === 'choose') html += q.options.map((o, i) => `<button class="opt${o.color ? ' sw' : ''}" data-v="${esc(o.id)}"${o.color ? ` style="background:${o.color}"` : ''}>${esc(o.label)}</button>`).join('');
+  if (q.kind === 'type') html += `<input class="field" id="ty" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(q.placeholder || 'Type here')}"><button class="opt go" id="sub">Light it up</button>`;
+  if (q.kind === 'pick') html += q.options.map((o) => `<button class="opt" data-t="${esc(o.id)}" aria-pressed="false">${esc(o.label)}</button>`).join('') + `<span class="count" id="pc"></span><button class="opt go" id="sub" disabled>Check</button>`;
+  if (q.kind === 'count') html += `<span class="note">${esc(q.ref || '')}</span><button class="opt" id="less" aria-label="Remove an antenna">−</button><span class="count" id="pc"></span><button class="opt" id="more" aria-label="Add an antenna">+</button><button class="opt go" id="sub" disabled>${esc(q.go || 'Check')}</button>`;
+  if (q.kind === 'beats') html += [1, 2, 3, 4].map((b) => `<button class="pad" data-b="${b}" aria-pressed="false">${b}</button>`).join('') + `<button class="opt go" id="sub" disabled>▶ Play it</button>`;
+  tray.innerHTML = html;
+  if (q.kind === 'choose') tray.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => answer(x, b.dataset.v); });
+  if (q.kind === 'type') { const ty = $('#ty'); $('#sub').onclick = () => ty.value.trim() && answer(x, ty.value.trim()); ty.onkeydown = (e) => { if (e.key === 'Enter' && ty.value.trim()) answer(x, ty.value.trim()); }; setTimeout(() => ty.focus({ preventScroll: true }), 50); }
+  if (q.kind === 'pick') { G.draft[x.id] = []; tray.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => toggle(x, b.dataset.t); }); $('#sub').onclick = () => answer(x, G.draft[x.id].slice()); }
+  if (q.kind === 'count') { G.draft[x.id] = []; $('#more').onclick = () => { const d = G.draft[x.id]; for (let i = 0; i < q.total; i++) if (!d.includes(i)) { toggle(x, i); break; } }; $('#less').onclick = () => { const d = G.draft[x.id]; if (d.length) toggle(x, d[d.length - 1]); }; $('#sub').onclick = () => answer(x, G.draft[x.id].slice()); }
+  if (q.kind === 'beats') { G.draft[x.id] = []; tray.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => toggle(x, +b.dataset.b); }); $('#sub').onclick = () => answer(x, G.draft[x.id].slice().sort()); }
+  refresh(x);
+}
+function toggle(x, v) {
+  if (busy || G.cur !== x.id) return;
+  const q = x.q, d = G.draft[x.id], i = d.indexOf(v), limit = q.kind === 'pick' ? q.count : q.kind === 'beats' ? 2 : Infinity;
+  if (i >= 0) d.splice(i, 1); else if (d.length < limit) d.push(v); else { flash(`You can pick ${limit}. Tap one to take it back.`); return; }
+  sfx((k) => k.play(i >= 0 ? 'tick' : 'pop', now(), { gain: 0.35 }));
+  refresh(x);
+}
+function refresh(x) {
+  const q = x.q, d = G.draft[x.id] || [];
+  if (q.kind === 'pick') { tray.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-pressed', String(d.includes(b.dataset.t)))); $('#pc').textContent = `${d.length} of ${q.count} chosen`; $('#sub').disabled = d.length !== q.count; }
+  if (q.kind === 'count') { $('#pc').innerHTML = `<span>${d.length}</span> of ${q.total} ${esc(q.unit || '')} = <span>${Math.round(d.length / q.total * 100)}%</span>`; $('#sub').disabled = !d.length; }
+  if (q.kind === 'beats') { tray.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-pressed', String(d.includes(+b.dataset.b)))); $('#sub').disabled = d.length !== 2; }
+}
+function flash(text) { fb.className = 'ov fb n show'; fb.innerHTML = `<b>${esc(text)}</b>`; setTimeout(() => { if (fb.textContent === text) fb.className = 'ov fb'; }, 1600); }
+
+function answer(x, value) {
+  if (busy || store.answers[x.id]) return;
+  busy = true;
+  const q = x.q, ok = grade(q, value), t = now();
+  G.ans[x.id] = { t, ok, value }; delete G.draft[x.id];
+  store.answers[x.id] = { ok, value }; save(); dots();
+  tray.querySelectorAll('button,input').forEach((b) => { b.disabled = true; });
+  if (q.kind === 'choose') tray.querySelectorAll('[data-v]').forEach((b) => { if (b.dataset.v === String(value)) b.setAttribute('aria-pressed', 'true'); });
+  sfx((k) => { if (x.g.sound) x.g.sound(k, q, G.ans[x.id]); k.play(ok ? 'success' : 'error', t + 0.05, { gain: ok ? 0.45 : 0.6 }); });
+  fb.className = 'ov fb show ' + (ok ? 'y' : 'n');
+  fb.innerHTML = `<b>${ok ? '✓ Correct!' : '✗ Not quite.'}</b>${esc(q.explain || '')}`;
+  const hold = { choose: 2.0, type: 2.8, pick: 4.2, count: 2.6, beats: 5.4 }[q.kind] || 2.2;
+  later(hold, next);
+}
+
+function next() {
+  const x = QS.find((y) => !store.answers[y.id]), k = G.at;
+  fb.className = 'ov fb';
+  if (x && x.k === k) { ask(x); return; }
+  // this stop is done: its sign flips, then the car drives on (or the evening comes)
+  G.cur = null; tray.innerHTML = ''; dots();
+  const t = now(); G.done[k] = t;
+  const notes = ['C6', 'E6', 'G6', 'A6', 'C7', 'E7', 'G7', 'A7'];
+  sfx((s) => { s.play('swish', t, { gain: 0.45 }); s.play('tock', t + 0.2, { gain: 0.5, f: 760 }); s.play('ding', t + 0.2, { gain: 0.55, f: notes[k % notes.length] }); });
+  if (!x) { setCap('All stops done!', 'The lights come on in town…'); later(1.2, finale); return; }
+  setCap('Next stop', `${x.k + 1} · ${x.g.title}`);
+  later(1.1, () => drive(k));
+}
+function drive(k) {
+  const t = now(), d = window.BELL.TRAVEL;
+  G.leave = t;
+  sfx((s) => {
+    for (const [f, g] of [[1, 0.04], [2.02, 0.018]]) s.tone(t - 0.1, { f: [[0, 58 * f], [d * 0.3, 118 * f], [d * 0.7, 108 * f], [d + 0.15, 52 * f]], type: 'sawtooth', dur: d + 0.3, a: 0.12, hold: d - 0.2, gain: g, filter: 'lowpass', f2: 520, q: 2 });
+    s.noise(t, { dur: d, color: 'brown', filter: 'bandpass', f: 300, q: 0.8, gain: 0.06, a: 0.5, hold: d - 1.2 });
+    for (let i = 0; i < 5; i++) s.play('pop', t + 0.04 + i * 0.13, { gain: 0.16, f: 240 - i * 12 });
+    s.play('swish', t + d - 0.35, { gain: 0.25, dur: 0.3 });
+    s.music('pad', t, t + d + 0.6, { bpm: 120, gain: 0.5 });
+  });
+  later(d + 0.05, () => { G.at = k + 1; G.leave = null; later(0.35, () => stopIntro(k + 1)); });
+}
+function finale() {
+  const t = now(); G.dusk = t; store.finished = Date.now(); save();
+  sfx((s) => { ['C6', 'E6', 'G6'].forEach((n, i) => s.play('click', t + 0.8 + i * 0.24, { gain: 0.35 })); s.play('success', t + 1.6, { gain: 0.6 }); s.music('pad', t, t + 6, { bpm: 100, gain: 0.6, chords: [['C4', 'E4', 'G4', 'B4'], ['F3', 'A3', 'C4', 'E4'], ['C4', 'E4', 'G4', 'C5']] }); });
+  later(5.2, showCard);
+}
+
+// ---------------------------------------------------------------- the score card
+function resultsText() {
+  const n = QS.length, c = QS.filter((x) => store.answers[x.id] && store.answers[x.id].ok).length;
+  const lines = [`${CONFIG.deck}: bell ringer (${CONFIG.label})`, `Name: ${store.name}`, `Finished: ${new Date(store.finished || Date.now()).toLocaleString()}`, `Attempt: ${store.attempt}`, `Score: ${c} of ${n} correct (${Math.round(c / n * 100)}%)`, ''];
+  QS.forEach((x, i) => { const a = store.answers[x.id]; lines.push(`${i + 1}. ${a && a.ok ? 'correct' : 'incorrect'} - ${summary(x.q)}${a && !a.ok ? ` (answered: ${said(x.q, a.value)})` : ''}`); });
+  return lines.join('\n');
+}
+function showCard() {
+  cap.hidden = true; tray.innerHTML = ''; G.cur = null; dots();
+  const n = QS.length, c = QS.filter((x) => store.answers[x.id] && store.answers[x.id].ok).length;
+  const when = new Date(store.finished || Date.now()).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  let list = '', lastK = -1;
+  QS.forEach((x, i) => {
+    if (x.k !== lastK) { list += `<h3>Slide ${x.g.slide} · ${esc(x.g.title)}</h3>`; lastK = x.k; }
+    const a = store.answers[x.id], ok = a && a.ok;
+    list += `<li class="${ok ? 'y' : 'n'}"><span class="m">${ok ? '✓' : '✗'}</span><span>${i + 1}. ${esc(summary(x.q))}${a && !ok ? `<small>You answered: ${esc(said(x.q, a.value))}</small>` : ''}</span></li>`;
+  });
+  $('#cardSheet').innerHTML = `<h2 class="fd">Score card</h2>
+    <p><b>${esc(store.name)}</b> · ${esc(when)} · Attempt ${store.attempt}</p>
+    <p class="score">${c} of ${n} correct · ${Math.round(c / n * 100)}%</p>
+    <p class="soft">Show this card to your teacher, or copy it and turn it in.</p>
+    <div class="row" style="margin-top:10px"><button class="big" id="copy">Copy results as text</button><button class="big alt" id="again">Start over</button></div>
+    <textarea id="out" readonly hidden aria-label="Results as text"></textarea>
+    <ul class="list">${list}</ul>`;
+  $('#card').hidden = false;
+  $('#copy').onclick = async () => { const text = resultsText(), out = $('#out'); out.value = text; out.hidden = false; out.select(); try { await navigator.clipboard.writeText(text); $('#copy').textContent = 'Copied ✓'; } catch (e) { $('#copy').textContent = 'Select the text below and copy it'; } };
+  $('#again').onclick = () => { if (!confirm(`Start over? This will be attempt ${store.attempt + 1}. Your teacher sees the attempt number.`)) return; const name = store.name; store = fresh(store.attempt + 1); store.name = name; save(); location.reload(); };
+}
+
+// ---------------------------------------------------------------- tapping the picture
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pickAt(e) {
+  const x = G.cur && byId[G.cur]; if (!x || busy || !x.q.pick) return null;
+  const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  S.scene.updateMatrixWorld(); ray.setFromCamera(ndc, S.camera);
+  for (const h of ray.intersectObjects(world.picks, false)) { const p = h.object.userData.pick; if (p.stop === x.k && p.id.startsWith(x.q.pick + ':')) return { x, value: p.id.slice(x.q.pick.length + 1), p }; }
+  return null;
+}
+canvas.addEventListener('pointermove', (e) => { const h = pickAt(e); G.hover = h ? h.p : null; canvas.classList.toggle('hand', !!h); });
+canvas.addEventListener('pointerleave', () => { G.hover = null; });
+canvas.addEventListener('click', (e) => {
+  const h = pickAt(e); if (!h) return;
+  const q = h.x.q;
+  if (q.kind === 'choose') answer(h.x, h.value);
+  else if (q.kind === 'pick') toggle(h.x, h.value);
+  else if (q.kind === 'count') toggle(h.x, +h.value);
+});
+document.addEventListener('keydown', (e) => {
+  const x = G.cur && byId[G.cur]; if (!x || busy || e.target.tagName === 'INPUT') return;
+  if (x.q.kind === 'choose' && /^[1-9]$/.test(e.key)) { const o = x.q.options[+e.key - 1]; if (o) answer(x, o.id); }
+});
+
+// ---------------------------------------------------------------- go
+if (store.finished) { $('#title').hidden = true; begin(true); } else titleScreen();
+window.BELL_READY = true;
+</script>
+</body>
+</html>

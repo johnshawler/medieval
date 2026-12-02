@@ -3,3 +3,4 @@ lib/three.*.js
 medieval.html
 node_modules/
 *.f32
+bell/out/

@@ -1,0 +1,16 @@
+{
+  "deck": "Music of the Medieval Period",
+  "name": "Medieval Music Road",
+  "hub": [
+    "MEDIEVAL",
+    "MUSIC",
+    "c. 500",
+    "1400"
+  ],
+  "file": "Music_of_the_Medieval_Period.pptx",
+  "noGame": {
+    "1": "title slide",
+    "12": "video playlist (one video per genre)",
+    "14": "review questions (Check your knowledge)"
+  }
+}

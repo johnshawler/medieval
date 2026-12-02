@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bell ringer storyboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#b4d2de;color:#272b36;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 60px}
+h1,h2{font-family:"Fredoka",sans-serif;font-weight:600;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:#fbf6ec;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(39,43,54,.12)}
+.panel img{display:block;width:100%;aspect-ratio:16/9;background:#9fbccb}
+.panel div{padding:12px 16px}
+.panel ol{margin:6px 0 0;padding-left:20px}
+#status{font-family:"Fredoka";color:#44718a;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Bell ringer storyboard</h1>
+  <p>One still per slide game, rendered from the real scene code at 16 samples, with every question answered (so each stop shows its finished state), plus the overview and a drive. Use <code>?slides=2-7</code> to choose the games.</p>
+  <p id="status">Rendering…</p>
+  <div class="grid" id="grid"></div>
+</main>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+window.THREE = THREE;
+const load = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('missing ' + src)); document.head.appendChild(s); });
+const status = document.getElementById('status');
+try {
+  const spec = new URLSearchParams(location.search).get('slides') || '2-7';
+  const slides = []; for (const part of spec.split(',')) { const [a, b] = part.split('-').map(Number); for (let n = a; n <= (b || a); n++) slides.push(n); }
+  await load('../lib/stage.js'); await load('world.js');
+  for (const n of slides) { try { await load(`../games/slide-${String(n).padStart(2, '0')}.js`); } catch (e) { /* slides without a game are skipped */ } }
+  const games = slides.map((n) => window.BELL.games[n]).filter(Boolean);
+  window.G = window.BELL.blankG();
+  const canvas = document.createElement('canvas');
+  let hub; try { hub = (await (await fetch('deck.json')).json()).hub; } catch (e) {}   // the hub label from this deck
+  const S = await window.K.run(canvas, window.BELL.makeStyle(games, { hub }), { samples: 16, width: 1600, height: 900 });
+  // a correct answer for every question kind, so each stop shows its finished picture
+  const right = (q) => (q.kind === 'count' ? Array.from({ length: q.answer }, (_, i) => (i * 7) % q.total) : q.answer);
+  const panels = [{ name: 'Overview (title screen)', set: () => {}, t: 6 }];
+  games.forEach((g, k) => {
+    panels.push({ name: `Stop ${k + 1} · Slide ${g.slide} · ${g.title}`, g, t: 12, set: () => {
+      G.start = 0; G.at = k; games.forEach((_, j) => { if (j < k) G.done[j] = 1; });
+      g.questions.forEach((q, i) => { G.ans['s' + g.slide + '-' + q.id] = { t: 2 + i * 2.2, ok: true, value: right(q) }; });
+    } });
+    if (k === 0 && games.length > 1) panels.push({ name: 'The drive to the next stop', t: 6.7, set: () => { G.start = 0; G.at = 0; G.leave = 5; G.done[0] = 3; } });
+  });
+  panels.push({ name: 'Finale at dusk', t: 9.5, set: () => { G.start = 0; G.at = games.length - 1; G.dusk = 3; games.forEach((_, j) => { G.done[j] = 1; }); } });
+  const grid = document.getElementById('grid');
+  for (let i = 0; i < panels.length; i++) {
+    const p = panels[i]; Object.assign(window.G, window.BELL.blankG()); p.set();
+    S.seek(p.t);
+    const d = document.createElement('article'); d.className = 'panel';
+    const qs = p.g ? '<ol>' + p.g.questions.map((q) => `<li>${q.prompt}${q.item ? ' <b>' + q.item.text + '</b>' : ''}</li>`).join('') + '</ol>' : '';
+    d.innerHTML = `<img alt=""><div><h2>${p.name}</h2>${qs}</div>`;
+    d.querySelector('img').src = canvas.toDataURL('image/jpeg', 0.9);
+    grid.appendChild(d);
+    status.textContent = `Rendered ${i + 1} of ${panels.length}…`;
+    await new Promise((r) => setTimeout(r, 30));
+  }
+  status.textContent = `${panels.length} stills rendered.`;
+  window.BOARD_DONE = true;
+} catch (e) { status.textContent = 'Error: ' + e.message; window.BOARD_ERROR = String(e.stack || e); }
+</script>
+</body>
+</html>
