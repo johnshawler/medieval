@@ -1,6 +1,6 @@
-// BELL WORLD: the shared Tiny Diorama for bell ringers. A round tile turns on its turntable; a toy 1950s car drives
-// the ring road to one stop per slide game, laid out around the tile in slide order; a giant 45 turns in the middle
-// of town. Games (games/slide-NN.js) register with BELL.game({...}) and build their own little scene in a stop frame.
+// BELL WORLD: the Tiny Diorama for bell ringers, in its medieval dressing (copied from johnshawler/50s, where a 1950s
+// car drives round a giant 45). A round tile turns on its turntable; a horse-drawn wagon drives the ring road to one
+// stop per slide game, laid out around the tile in slide order; a round stone keep stands in the middle of town. Games (games/slide-NN.js) register with BELL.game({...}) and build their own little scene in a stop frame.
 // Classic script. Needs THREE and K (lib/stage.js). update(t) is a pure function of t and the game record window.G.
 (function () {
   'use strict';
@@ -9,7 +9,7 @@
   BELL.game = (def) => { BELL.games[def.slide] = def; return def; };
   BELL.TRAVEL = 3.4;   // seconds to drive from one stop to the next
   // The game record the picture is drawn from. The player writes it; the world only reads it.
-  //   start   time the needle dropped (null on the title screen)      at      index of the stop the car is at
+  //   start   time the journey began (null on the title screen)           at      index of the stop the car is at
   //   leave   time the car left stop `at` for the next (or null)       done[k] time stop k's sign flipped
   //   dusk    time the finale began                                    hover   { stop, id } under the pointer
   //   ans[q]  { t, ok, value } for question q ('s2-q1' ...)            draft[q] the selection not yet checked
@@ -247,24 +247,31 @@
           const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
           put(land, g, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.9 }), [0, 0, 0], null, false); }
 
-        // ---- the hub: a giant 45 lying in the middle of town, slowly playing
+        // ---- the hub: a round stone keep on a plaza in the middle of town, the four hub words on a gold band round it
         const hub = group(land, [0, 0, 0]);
-        const hubDisc = group(hub, [0, 0.1, 0]);
-        { const grooves = K.canvasTex(1024, 1024, (ctx, W) => {
-            ctx.fillStyle = PAL.vinyl; ctx.fillRect(0, 0, W, W);
-            for (let r = 60; r < W / 2; r += 7) { ctx.strokeStyle = `rgba(255,255,255,${0.035 + 0.03 * K.hash(r)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W / 2, W / 2, r, 0, 7); ctx.stroke(); }
-            const gr = ctx.createLinearGradient(0, 0, W, W); gr.addColorStop(0.35, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.14)'); gr.addColorStop(0.65, 'rgba(255,255,255,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, W);
+        const hubDisc = group(hub, [0, 1.98, 0]);            // the banner on the keep's roof, which sways in the wind
+        const keepWins = [];
+        { put(hub, loft(ring(4.5, 4.5, 2.25, 16), [...lip(0.05, 0.1), [0, 0, Math.PI / 2]]), PAL.stone[1]);
+          const band = K.canvasTex(1024, 1024, (ctx, W) => {
+            const c = W / 2; ctx.fillStyle = PAL.stone[1]; ctx.fillRect(0, 0, W, W);
+            ctx.fillStyle = PAL.mustard; ctx.beginPath(); ctx.arc(c, c, W * 0.49, 0, 7); ctx.arc(c, c, W * 0.3, 0, 7, true); ctx.fill();
+            ctx.strokeStyle = 'rgba(39,43,54,0.35)'; ctx.lineWidth = 6; for (const r of [0.49, 0.3]) { ctx.beginPath(); ctx.arc(c, c, W * r, 0, 7); ctx.stroke(); }
+            ctx.fillStyle = PAL.dark; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = FONT.replace('160px', '78px'); ctx.fillText(HUB[0], c, c - W * 0.395); ctx.fillText(HUB[1], c, c + W * 0.395);
+            ctx.font = FONT.replace('160px', '50px'); ctx.fillText(HUB[2] || '', c - W * 0.395, c); ctx.fillText(HUB[3] || '', c + W * 0.395, c);
           });
-          put(hub, loft(ring(4.5, 4.5, 2.25, 16), [...lip(0.05, 0.1), [0, 0, Math.PI / 2]]), PAL.stone[1]);
-          put(hubDisc, new THREE.CylinderGeometry(2.0, 2.0, 0.1, 64), [paint(PAL.vinyl, 0.35), new THREE.MeshStandardMaterial({ map: grooves, roughness: 0.32 }), paint(PAL.vinyl, 0.35)], [0, 0.05, 0]);
-          put(hubDisc, new THREE.CylinderGeometry(0.78, 0.78, 0.12, 48), [paint(PAL.mustard), new THREE.MeshStandardMaterial({ roughness: 0.8, map: K.canvasTex(512, 512, (ctx, W) => {
-            ctx.fillStyle = PAL.mustard; ctx.fillRect(0, 0, W, W); ctx.fillStyle = PAL.dark; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.font = FONT.replace('160px', '58px'); ctx.fillText(HUB[0], W / 2, W * 0.22); ctx.fillText(HUB[1], W / 2, W * 0.79);
-            ctx.font = FONT.replace('160px', '34px'); ctx.fillText(HUB[2] || '', W * 0.2, W / 2); ctx.fillText(HUB[3] || '', W * 0.8, W / 2);
-          }) }), paint(PAL.mustard)], [0, 0.06, 0]);
-          put(hubDisc, new THREE.CylinderGeometry(0.3, 0.3, 0.13, 32), PAL.dark, [0, 0.06, 0]);
-          const arm = group(hub, [1.55, 0.1, -1.3], -0.5);
-          cyl(arm, 0.16, 0.2, 0.3, PAL.chrome, [0, 0.15, 0]); box(arm, 0.08, 0.07, 1.65, PAL.chrome, [0, 0.34, 0.78], 0.03); box(arm, 0.16, 0.08, 0.24, PAL.slate, [0, 0.3, 1.62], 0.03); }
+          put(hub, new THREE.CylinderGeometry(2.0, 2.0, 0.08, 64), [paint(PAL.stone[1]), new THREE.MeshStandardMaterial({ map: band, roughness: 0.85 }), paint(PAL.stone[1])], [0, 0.1, 0]);
+          const keep = group(hub, [0, 0.14, 0]);
+          put(keep, new THREE.CylinderGeometry(0.8, 0.86, 1.05, 40), PAL.stone[1], [0, 0.52, 0]);
+          put(keep, new THREE.CylinderGeometry(0.9, 0.9, 0.1, 40), PAL.cream, [0, 1.06, 0]);
+          for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; box(keep, 0.2, 0.16, 0.16, PAL.stone[1], [Math.sin(a) * 0.82, 1.18, Math.cos(a) * 0.82], 0.03, [0, a, 0]); }
+          put(keep, new THREE.ConeGeometry(0.7, 0.72, 40), PAL.brick, [0, 1.48, 0]);
+          cyl(keep, 0.02, 0.02, 0.5, PAL.cream, [0, 1.98, 0]);
+          box(hubDisc, 0.36, 0.2, 0.025, PAL.mustard, [0.2, 0.0, 0], 0.012);
+          for (let i = 0; i < 4; i++) {
+            const a = i / 4 * Math.PI * 2 + Math.PI / 4, w = windowPane(keep, 0.13, 0.22, [Math.sin(a) * 0.8, 0.66, Math.cos(a) * 0.8], a, PAL.stone[1]); keepWins.push(w);
+            const door = prism([[-0.14, 0], [0.14, 0], [0.14, 0.24], [0, 0.38], [-0.14, 0.24]], 0.03, 0.06, 0.02); put(keep, door, PAL.wood, [Math.sin(a + Math.PI / 4) * 0.83, 0, Math.cos(a + Math.PI / 4) * 0.83], [0, a + Math.PI / 4, 0]);
+          } }
 
         // ---- the stops: one frame per game, x to the right, z out toward the road, y up
         const smoke = puffs(land, 40);
@@ -312,33 +319,34 @@
         { const C = SLOTS * 2, flowers = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), paint('#ffffff', 0.8), C * 6), fr = K.rng(21); flowers.castShadow = flowers.receiveShadow = true; land.add(flowers);
           for (let c = 0; c < C; c++) { const a = c * Math.PI * 2 / C + 0.25, dr = c % 2 ? TILE_R - 0.5 : STOP_R - 1.55; for (let i = 0; i < 6; i++) { const b = fr.range(0, 6.3), d = fr.range(0.05, 0.32), s = fr.range(0.035, 0.055); K.place(flowers, c * 6 + i, [dr * Math.sin(a) + Math.cos(b) * d, s * 0.7, dr * Math.cos(a) + Math.sin(b) * d], null, [s, s * 0.7, s]); flowers.setColorAt(c * 6 + i, new THREE.Color(fr.pick(['#fff7ea', '#fff7ea', PAL.mustard, '#f7c9c0']))); } } }
 
-        // ---- the car: a two-tone 1950s coupe with tail fins, whitewalls and a 45 on the roof rack
+        // ---- the wagon: a minstrel's covered wagon in the accent colour, drawn by a horse (it faces +x, like the car it replaces)
         const car = (() => {
           const g = new THREE.Group(), body = new THREE.Group(); land.add(g); g.add(body);
-          const glass = paint(PAL.glass, 0.6);
-          put(body, prism([[-1.04, 0.2], [1.0, 0.2], [1.06, 0.38], [0.98, 0.5], [0.42, 0.53], [0.2, 0.8], [-0.36, 0.8], [-0.56, 0.55], [-0.86, 0.56], [-1.06, 0.7], [-1.12, 0.42]], [0.08, 0.08, 0.06, 0.1, 0.06, 0.12, 0.1, 0.06, 0.05, 0.04, 0.08], 0.84, 0.06), PAL.accent);
-          box(body, 0.58, 0.05, 0.78, PAL.cream, [-0.08, 0.81, 0], 0.02);
-          const nf = new THREE.Vector3(0.29, 0.22, 0).normalize(), ws = decal(body, 0.62, 0.3, 0.06, glass, [0.31 + nf.x * 0.012, 0.665 + nf.y * 0.012, 0]); ws.lookAt(ws.position.clone().add(nf));
-          const nb = new THREE.Vector3(-0.27, 0.2, 0).normalize(), rw = decal(body, 0.6, 0.26, 0.06, glass, [-0.46 + nb.x * 0.012, 0.675 + nb.y * 0.012, 0]); rw.lookAt(rw.position.clone().add(nb));
-          for (const s of [1, -1]) {
-            const rot = [0, s > 0 ? 0 : Math.PI, 0];
-            decal(body, 0.3, 0.22, 0.05, glass, [0.06, 0.66, s * 0.422], rot); decal(body, 0.22, 0.2, 0.05, glass, [-0.27, 0.66, s * 0.422], rot);
-            decal(body, 1.9, 0.07, 0.03, PAL.cream, [-0.05, 0.4, s * 0.422], rot);
-            put(body, new THREE.CircleGeometry(0.04, 12), lampPaint('#7a1f1f', '#ff4a3a'), [-1.09, 0.6, s * 0.3], [0, -Math.PI / 2, 0], false);
-          }
-          box(body, 0.08, 0.1, 0.88, PAL.chrome, [1.04, 0.27, 0], 0.03); box(body, 0.08, 0.1, 0.88, PAL.chrome, [-1.1, 0.3, 0], 0.03);
-          const lampsC = lampPaint('#fff3d6', '#fff0c8'); for (const s of [1, -1]) put(body, new THREE.CylinderGeometry(0.07, 0.07, 0.04, 16), lampsC, [1.05, 0.42, s * 0.28], [0, 0, Math.PI / 2]);
-          const rack = group(body, [-0.08, 0.83, 0]); box(rack, 0.08, 0.1, 0.1, PAL.chrome, [-0.15, 0.05, 0], 0.02); box(rack, 0.08, 0.1, 0.1, PAL.chrome, [0.15, 0.05, 0], 0.02);
-          const disc = record(rack, 0.3, PAL.mustard); disc.rotation.x = Math.PI / 2; disc.position.set(0, 0.34, 0);
+          box(body, 1.3, 0.3, 0.82, PAL.wood, [-0.38, 0.52, 0], 0.05);
+          const cover = prism([[-0.44, 0], [0.44, 0], [0.44, 0.22], [0, 0.6], [-0.44, 0.22]], [0.03, 0.03, 0.2, 0.3, 0.2], 1.22, 0.04);
+          put(body, cover, PAL.accent, [-0.38, 0.66, 0], [0, Math.PI / 2, 0]);
+          for (const x of [-0.95, 0.19]) put(body, new THREE.TorusGeometry(0.4, 0.025, 8, 24, Math.PI), PAL.cream, [x, 0.9, 0], [0, Math.PI / 2, 0]);
+          const lampsC = lampPaint('#fff3d6', '#ffc56e'); box(body, 0.1, 0.14, 0.1, PAL.dark, [0.3, 1.0, 0.36], 0.02); put(body, new THREE.SphereGeometry(0.05, 12, 10), lampsC, [0.3, 1.0, 0.36]);
+          for (const z of [-0.22, 0.22]) cyl(body, 0.02, 0.02, 0.62, PAL.wood, [0.55, 0.5, z], [0, 0, Math.PI / 2 - 0.1]);
+          // the horse
+          const horse = group(body, [1.05, 0, 0]), coat = '#8b5b3e', mane = '#3b2a24';
+          put(horse, new THREE.SphereGeometry(1, 20, 14), coat, [0, 0.66, 0]).scale.set(0.38, 0.2, 0.17);
+          put(horse, new THREE.CylinderGeometry(0.08, 0.11, 0.38, 14), coat, [0.3, 0.86, 0], [0, 0, -0.75]);
+          const head = put(horse, new THREE.SphereGeometry(1, 16, 12), coat, [0.44, 1.0, 0]); head.scale.set(0.16, 0.08, 0.08); head.rotation.z = -0.5;
+          box(horse, 0.24, 0.07, 0.03, mane, [0.27, 0.98, 0], 0.015, [0, 0, -0.75]);
+          for (const s of [1, -1]) put(horse, new THREE.ConeGeometry(0.025, 0.07, 8), coat, [0.4, 1.1, s * 0.04]);
+          put(horse, new THREE.ConeGeometry(0.04, 0.3, 10), mane, [-0.4, 0.6, 0], [0, 0, 2.2]);
+          const legs = [];
+          for (const [x, z] of [[0.24, 0.09], [0.24, -0.09], [-0.24, 0.09], [-0.24, -0.09]]) { const l = group(horse, [x, 0.56, z]); cyl(l, 0.03, 0.03, 0.5, coat, [0, -0.25, 0]); cyl(l, 0.035, 0.035, 0.05, mane, [0, -0.52, 0]); legs.push(l); }
+          // four spoked wooden wheels
           const wheels = [];
-          for (const [x, z] of [[0.6, 0.38], [0.6, -0.38], [-0.62, 0.38], [-0.62, -0.38]]) {
-            const w = group(g, [x, 0.2, z]); wheels.push(w);
-            put(w, new THREE.CylinderGeometry(0.2, 0.2, 0.16, 24), PAL.dark, [0, 0, 0], [Math.PI / 2, 0, 0]);
-            put(w, new THREE.CylinderGeometry(0.14, 0.14, 0.17, 24), '#f4f1ea', [0, 0, 0], [Math.PI / 2, 0, 0]);
-            put(w, new THREE.CylinderGeometry(0.08, 0.08, 0.18, 16), PAL.chrome, [0, 0, 0], [Math.PI / 2, 0, 0]);
-            put(w, new THREE.CylinderGeometry(0.024, 0.024, 0.19, 8), PAL.dark, [0.045, 0, 0], [Math.PI / 2, 0, 0]);
+          for (const [x, z] of [[0.1, 0.46], [0.1, -0.46], [-0.86, 0.46], [-0.86, -0.46]]) {
+            const w = group(g, [x, 0.25, z]); wheels.push(w);
+            put(w, new THREE.TorusGeometry(0.22, 0.04, 10, 24), PAL.wood, [0, 0, 0]);
+            box(w, 0.42, 0.035, 0.03, PAL.kraft, [0, 0, 0], 0.01); box(w, 0.035, 0.42, 0.03, PAL.kraft, [0, 0, 0], 0.01);
+            put(w, new THREE.CylinderGeometry(0.05, 0.05, 0.08, 12), PAL.dark, [0, 0, 0], [Math.PI / 2, 0, 0]);
           }
-          return { g, body, wheels, lamps: lampsC, disc };
+          return { g, body, wheels, lamps: lampsC, legs };
         })();
 
         // ---- where things are at time t
@@ -381,11 +389,12 @@
           setLiveTilt(px) { tilt.uniforms.amount.value = px; },
           update(t) {
             const g = G(), th = turn(t); world.rotation.y = th;
-            hubDisc.rotation.y = -t * 0.35;
+            hubDisc.rotation.y = 0.5 + 0.35 * Math.sin(t * 0.7) + 0.1 * Math.sin(t * 2.3);
             const dusk = g.dusk == null ? 0 : K.seg(t, g.dusk, g.dusk + 3.5, K.ease.inOut);
             sun.position.set((-9 - 2 * dusk) * Z, (13 - 4 * dusk) * Z, 9 * Z); sun.intensity = 3.3 - 0.6 * dusk; sun.color.copy(sunCol.copy(cA).lerp(cB, dusk));
             sky.intensity = 0.95 - 0.25 * dusk; sky.color.copy(sunCol.copy(skyA).lerp(skyB, dusk)); paper.color.copy(paperA).lerp(paperB, dusk);
             lamps.forEach((b, i) => { b.emissiveIntensity = 5 * blink(t, g.dusk == null ? Infinity : g.dusk + 0.8 + i * 0.12); });
+            keepWins.forEach((m, i) => { m.emissiveIntensity = 0.3 + 2.4 * blink(t, g.dusk == null ? Infinity : g.dusk + 1.0 + i * 0.1); });
             lampLights.forEach((l, i) => { l.intensity = 3 * blink(t, g.dusk == null ? Infinity : g.dusk + 0.8 + i * 0.24); });
 
             // the car on the ring road, with weight: it squats away, noses down when it brakes, leans in the bend
@@ -393,13 +402,13 @@
             car.g.position.set(ROAD_R * Math.sin(phi), 0.05, ROAD_R * Math.cos(phi)); car.g.rotation.y = phi;
             car.body.position.y = Math.abs(Math.sin(d * 5.3)) * 0.008 * K.clamp(speed);
             car.body.rotation.set(K.clamp(-speed * speed / ROAD_R * 0.02, -0.06, 0.06), 0, K.clamp(acc * 0.011, -0.08, 0.08));
-            car.wheels.forEach((wh) => { wh.rotation.z = -d / 0.2; });
-            car.disc.rotation.y = -d / 0.3;
+            car.wheels.forEach((wh) => { wh.rotation.z = -d / 0.24; });
+            car.legs.forEach((l, i) => { l.rotation.z = 0.5 * Math.sin(d * 5 + (i === 0 || i === 3 ? 0 : Math.PI)) * K.clamp(speed); });
             car.lamps.emissiveIntensity = 2.4 * (g.leave != null ? K.seg(t, g.leave - 0.15, g.leave) : 0) + 2.4 * dusk;
 
             stops.forEach((s) => s.update(t));
 
-            // smoke from the chimneys, and exhaust puffs as the car pulls away
+            // smoke from the chimneys, and dust puffs as the wagon pulls away
             let n = 0;
             chimneys.forEach((c, j) => { const a = c.stop * STEP, lp = [STOP_R * Math.sin(a) + c.at[0] * Math.cos(a) + c.at[2] * Math.sin(a), c.at[1], STOP_R * Math.cos(a) - c.at[0] * Math.sin(a) + c.at[2] * Math.cos(a)];
               for (let i = 0; i < 5 && n < smoke.count; i++, n++) smoke.set(n, lp, ((t + 10 + j * 0.7) / 2.3 + i / 5) % 1, { size: c.size, rise: c.rise, drift: c.drift }); });

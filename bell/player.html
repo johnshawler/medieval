@@ -189,7 +189,7 @@ function sound() {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     mute = ctx.createGain(); mute.gain.value = SOUND_ON ? 1 : 0; mute.connect(ctx.destination);
     K2 = window.SOUND.kit(ctx, { start: now(), delay: 0.03, dest: mute });
-    const t = now(); K2.bed('room', t, t + 1800, { gain: 0.6 }); K2.bed('vinyl', t, t + 1800, { gain: 0.8 });
+    const t = now(); K2.bed('room', t, t + 1800, { gain: 0.6 });
   } catch (e) { K2 = null; }
   return K2;
 }
@@ -227,10 +227,10 @@ function titleScreen() {
   const n = QS.length, back = store.started && !store.finished;
   $('#titleSheet').innerHTML = `<h2 class="fd"><span>${esc(CONFIG.name || 'Bell ringer')}</span></h2>
     <p class="soft">Bell ringer · ${esc(CONFIG.deck)} · ${esc(CONFIG.label)}</p>
-    <p>Drive the little town on the turntable, one stop per slide. <b>${n} questions</b>, each marked <b>correct or incorrect</b> on your first try.</p>
+    <p>Ride round the little town on the turntable, one stop per slide. <b>${n} questions</b>, each marked <b>correct or incorrect</b> on your first try.</p>
     ${back ? `<p><b>Welcome back, ${esc(store.name)}</b><br>You have answered ${Object.keys(store.answers).length} of ${n}.</p><div class="row"><button class="big" id="go">Keep going ▶</button></div>`
       : `<label for="nm">Your name <span class="soft" style="font-weight:400">(first name and last initial)</span></label>
-    <div class="row"><input id="nm" maxlength="40" autocomplete="off" value="${esc(store.name || '')}"><button class="big" id="go">Drop the needle ▶</button></div><p class="err" id="er" aria-live="polite"></p>`}
+    <div class="row"><input id="nm" maxlength="40" autocomplete="off" value="${esc(store.name || '')}"><button class="big" id="go">Set off ▶</button></div><p class="err" id="er" aria-live="polite"></p>`}
     <p class="soft" style="font-size:14px;margin-top:14px">Tap things in the picture or use the buttons. Turn your sound on.</p>`;
   const go = () => {
     if (!back) {
@@ -252,7 +252,7 @@ function begin(resumed) {
   games.forEach((g, k) => { if (QS.filter((x) => x.k === k).every((x) => store.answers[x.id])) G.done[k] = -100; });
   if (!firstOpen) { G.start = -100; G.at = games.length - 1; G.dusk = -100; showCard(); return; }
   G.at = firstOpen.k; G.start = t;
-  setCap('Here we go', 'The needle drops…');
+  setCap('Here we go', 'The wagon sets off…');
   later(2.9, () => stopIntro(firstOpen.k));
 }
 
@@ -328,10 +328,10 @@ function next() {
 function drive(k) {
   const t = now(), d = window.BELL.TRAVEL;
   G.leave = t;
-  sfx((s) => {
-    for (const [f, g] of [[1, 0.04], [2.02, 0.018]]) s.tone(t - 0.1, { f: [[0, 58 * f], [d * 0.3, 118 * f], [d * 0.7, 108 * f], [d + 0.15, 52 * f]], type: 'sawtooth', dur: d + 0.3, a: 0.12, hold: d - 0.2, gain: g, filter: 'lowpass', f2: 520, q: 2 });
-    s.noise(t, { dur: d, color: 'brown', filter: 'bandpass', f: 300, q: 0.8, gain: 0.06, a: 0.5, hold: d - 1.2 });
-    for (let i = 0; i < 5; i++) s.play('pop', t + 0.04 + i * 0.13, { gain: 0.16, f: 240 - i * 12 });
+  sfx((s) => {   // hoofbeats that speed up and slow down with the wagon, a creak from the wheels
+    for (let x = 0.15; x < d - 0.2; x += 0.2 + 0.12 * Math.abs(Math.cos(Math.PI * x / d))) { s.play('tock', t + x, { gain: 0.32, f: 520 }); s.play('tock', t + x + 0.07, { gain: 0.22, f: 430 }); }
+    s.noise(t, { dur: d, color: 'brown', filter: 'bandpass', f: 300, q: 0.8, gain: 0.05, a: 0.5, hold: d - 1.2 });
+    for (let i = 0; i < 3; i++) s.tone(t + 0.4 + i * 1.0, { f: [[0, 340], [0.25, 280]], type: 'sawtooth', dur: 0.3, gain: 0.012, filter: 'bandpass', f2: 900, q: 4 });
     s.play('swish', t + d - 0.35, { gain: 0.25, dur: 0.3 });
     s.music('pad', t, t + d + 0.6, { bpm: 120, gain: 0.5 });
   });

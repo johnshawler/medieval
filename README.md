@@ -33,6 +33,9 @@ rendered in headless Chrome with a software renderer (no GPU was available), whi
 
 `WORK_BRIEF.md` is the brief this was built from, for doing the same with another deck.
 
+`bell/` and `games/` hold the bell ringers (one Tiny Diorama game per slide), live at
+https://johnshawler.com/medieval/6-8/; see `bell/README.md`.
+
 `1-5/` holds a second set built from slides 1 to 5 only, live at https://johnshawler.com/medieval/1-5/; see
 `1-5/README.md`.
 
