@@ -8,7 +8,7 @@ class covered. Built from the kit in [johnshawler/50s](https://github.com/johnsh
 |---|---|---|
 | Slides 6–8 | https://johnshawler.com/medieval/6-8/ | 6 Stack the Voices · 7 Minstrel's Road · 8 Genre Fair |
 | Slide 9 | https://johnshawler.com/medieval/9/ | 9 The String Maker |
-| All slides (1–10) | https://johnshawler.com/medieval/1-10/ | 2 The Long Road · 3 Church or Court · 4 The Chant Cloister · 5 Guido’s Lines · 6–9 as above · 10 Loud or Soft |
+| All slides (1–10), called a **practice test** | https://johnshawler.com/medieval/1-10/ | 2 The Long Road · 3 Church or Court · 4 The Chant Cloister · 5 Guido’s Lines · 6–9 as above · 10 Loud or Soft |
 
 ## Daily use
 
@@ -32,6 +32,8 @@ is needed for a new bell ringer.
   tone is kept only a few seconds ahead, a tap wakes a paused audio context, a silent media element keeps sound on
   with an iPhone or iPad on silent, and the score card fits one screen with the `turnIn` line from `deck.json`.
 - `bell/board.html` takes the hub label from `deck.json`.
+- `kinds` in `deck.json` renames one set: `"1-10": "Practice test"` makes that page say “Practice test” instead of
+  “Bell ringer” (title, header, start screen and copied results). Its address does not change.
 - Every question shows in one card in the upper-left corner of the picture: the prompt, the clue and the answer
   buttons together (the rule is in `BELLRINGER_BRIEF.md`).
 

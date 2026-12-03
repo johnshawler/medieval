@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bell ringer · Slide 9</title>
-<meta name="description" content="A graded bell ringer: one Tiny Diorama game per slide, every question marked correct or incorrect.">
+<meta name="description" content="A graded Tiny Diorama game: one stop per slide, every question marked correct or incorrect.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,7 +140,7 @@ textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,
     </div>
   </div>
 </div>
-<noscript><p style="padding:20px">This bell ringer needs JavaScript.</p></noscript>
+<noscript><p style="padding:20px">This page needs JavaScript.</p></noscript>
 <script>(window.__parts = window.__parts || []).push(function () {
 // STAGE: a small film-style rendering kit for three.js motion graphics. Classic script; needs a global THREE (core only,
 // no addons). It gives every style the same pipeline:
@@ -1628,7 +1628,7 @@ BELL.game({
 import * as THREE from 'three';
 window.THREE = THREE;
 for (const f of window.__parts) f();
-const CONFIG = {"id": "9", "deck": "Music of the Medieval Period", "name": "Medieval Music Road", "hub": ["MEDIEVAL", "MUSIC", "c. 500", "1400"], "turnIn": "Take a screenshot here and attach it to your Schoology assignment.", "label": "Slide 9", "slides": [9]};
+const CONFIG = {"id": "9", "kind": "Bell ringer", "deck": "Music of the Medieval Period", "name": "Medieval Music Road", "hub": ["MEDIEVAL", "MUSIC", "c. 500", "1400"], "turnIn": "Take a screenshot here and attach it to your Schoology assignment.", "label": "Slide 9", "slides": [9]};
 
 // ---------------------------------------------------------------- the games and their questions
 const games = CONFIG.slides.map((n) => window.BELL.games[n]).filter(Boolean);
@@ -1764,7 +1764,7 @@ let busy = false;
 function titleScreen() {
   const n = QS.length, back = store.started && !store.finished;
   $('#titleSheet').innerHTML = `<h2 class="fd"><span>${esc(CONFIG.name || 'Bell ringer')}</span></h2>
-    <p class="soft">Bell ringer · ${esc(CONFIG.deck)} · ${esc(CONFIG.label)}</p>
+    <p class="soft">${esc(CONFIG.kind || 'Bell ringer')} · ${esc(CONFIG.deck)} · ${esc(CONFIG.label)}</p>
     <p>Ride round the little town on the turntable, one stop per slide. <b>${n} questions</b>, each marked <b>correct or incorrect</b> on your first try.</p>
     ${back ? `<p><b>Welcome back, ${esc(store.name)}</b><br>You have answered ${Object.keys(store.answers).length} of ${n}.</p><div class="row"><button class="big" id="go">Keep going ▶</button></div>`
       : `<label for="nm">Your name <span class="soft" style="font-weight:400">(first name and last initial)</span></label>
@@ -1884,7 +1884,7 @@ function finale() {
 // ---------------------------------------------------------------- the score card
 function resultsText() {
   const n = QS.length, c = QS.filter((x) => store.answers[x.id] && store.answers[x.id].ok).length;
-  const lines = [`${CONFIG.deck}: bell ringer (${CONFIG.label})`, `Name: ${store.name}`, `Finished: ${new Date(store.finished || Date.now()).toLocaleString()}`, `Attempt: ${store.attempt}`, `Score: ${c} of ${n} correct (${Math.round(c / n * 100)}%)`, ''];
+  const lines = [`${CONFIG.deck}: ${(CONFIG.kind || 'Bell ringer').toLowerCase()} (${CONFIG.label})`, `Name: ${store.name}`, `Finished: ${new Date(store.finished || Date.now()).toLocaleString()}`, `Attempt: ${store.attempt}`, `Score: ${c} of ${n} correct (${Math.round(c / n * 100)}%)`, ''];
   QS.forEach((x, i) => { const a = store.answers[x.id]; lines.push(`${i + 1}. ${a && a.ok ? 'correct' : 'incorrect'} - ${summary(x.q)}${a && !a.ok ? ` (answered: ${said(x.q, a.value)})` : ''}`); });
   return lines.join('\n');
 }

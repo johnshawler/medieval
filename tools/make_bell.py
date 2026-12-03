@@ -50,10 +50,11 @@ def main():
         code = open(f, encoding='utf-8').read()
         assert '</script' not in code, f
         parts += f'<script>(window.__parts = window.__parts || []).push(function () {{\n{code}\n}});</script>\n'
-    config = {'id': ident, 'deck': deck['deck'], 'name': deck.get('name', 'Bell ringer'), 'hub': deck.get('hub'), 'turnIn': deck.get('turnIn'), 'label': lab, 'slides': use}
+    kind = deck.get('kinds', {}).get(ident, 'Bell ringer')   # what the page calls itself, e.g. "Practice test"
+    config = {'id': ident, 'kind': kind, 'deck': deck['deck'], 'name': deck.get('name', 'Bell ringer'), 'hub': deck.get('hub'), 'turnIn': deck.get('turnIn'), 'label': lab, 'slides': use}
     page = open('bell/player.html', encoding='utf-8').read()
-    page = page.replace('<!--TITLE-->', f'Bell ringer · {lab}')
-    page = page.replace('<!--HEADING-->', f'{deck["deck"]}<small>Bell ringer · {lab}</small>')
+    page = page.replace('<!--TITLE-->', f'{kind} · {lab}')
+    page = page.replace('<!--HEADING-->', f'{deck["deck"]}<small>{kind} · {lab}</small>')
     page = re.sub(r'/\*CONFIG\*/.*?/\*END\*/', lambda m: json.dumps(config), page, count=1, flags=re.S)
     page = page.replace('<!--PARTS-->', parts)
     os.makedirs(f'bell/{ident}', exist_ok=True)
@@ -70,7 +71,8 @@ def main():
     rows = []
     for d in sorted(glob.glob('bell/*/index.html'), key=lambda p: [int(x) for x in re.findall(r'\d+', p)]):
         name = d.split('/')[1]
-        rows.append(f'<li><a href="{name}/">{name.replace("_", ", ")}</a></li>')
+        k = deck.get('kinds', {}).get(name)
+        rows.append(f'<li><a href="{name}/">{name.replace("_", ", ")}</a>{" (" + k.lower() + ")" if k else ""}</li>')
     open('bell/index.html', 'w', encoding='utf-8').write(
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>Bell ringers</title><style>body{{font:18px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;background:#b4d2de;color:#272b36}}'
