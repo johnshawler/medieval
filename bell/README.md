@@ -31,6 +31,8 @@ is needed for a new bell ringer.
   tone is kept only a few seconds ahead, a tap wakes a paused audio context, a silent media element keeps sound on
   with an iPhone or iPad on silent, and the score card fits one screen with the `turnIn` line from `deck.json`.
 - `bell/board.html` takes the hub label from `deck.json`.
+- Every question shows in one card in the upper-left corner of the picture: the prompt, the clue and the answer
+  buttons together (the rule is in `BELLRINGER_BRIEF.md`).
 
 ## Tools
 

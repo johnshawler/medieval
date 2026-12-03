@@ -34,9 +34,15 @@ button:disabled{cursor:default}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #cv.hand{cursor:pointer}
 .ov{position:absolute;font-size:calc(var(--u) * 1.45)}
-.cap{left:2.2%;top:3.5%;max-width:62%;background:rgba(251,246,236,.96);border-radius:.8em;padding:.5em .8em .55em;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+/* every question sits in one card in the upper-left corner: its header, prompt, clue and answer buttons */
+.cap{left:2.2%;top:3.5%;max-width:46%;z-index:2;background:rgba(251,246,236,.96);border-radius:.8em;padding:.5em .8em .55em;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .cap .k{display:block;font:600 .78em/1.1 "Fredoka";color:var(--accent);letter-spacing:.03em;text-transform:uppercase;margin-bottom:.2em}
-.cap .p{font:500 1.05em/1.25 "Fredoka"}
+.cap .p{font:500 1.15em/1.25 "Fredoka"}
+.cap .tray{position:static;font-size:1em;justify-content:flex-start;margin-top:.5em}
+.cap .tray:empty{display:none}
+.cap .item{flex:1 1 100%;background:#fff;box-shadow:inset 0 0 0 2px var(--line)}
+.cap .opt:not(.go):not(.sw),.cap .count,.cap .pad:not([aria-pressed="true"]){background:#fff;box-shadow:0 2px 0 var(--line),inset 0 0 0 2px var(--line)}
+.cap .opt[aria-pressed="true"]{background:var(--ink);color:#fff}
 .fb{right:2.2%;top:3.5%;max-width:34%;border-radius:.8em;padding:.45em .8em;font:500 1em/1.25 "Fredoka";color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
 .fb b{display:block;font-size:1.15em}
 .fb.y{background:var(--good)} .fb.n{background:var(--bad)}
@@ -1791,6 +1797,7 @@ const stage = $('#stage'), holder = $('#holder');
 function fit() {
   const stacked = window.matchMedia('(max-aspect-ratio: 5/4)').matches;
   for (const id of ['cap', 'fb', 'tray']) { const el = $('#' + id); if (stacked) { if (el.parentElement !== holder) holder.appendChild(el); } else if (el.parentElement !== stage) stage.appendChild(el); }
+  if (!stacked) $('#cap').appendChild($('#tray'));   // the answer buttons go inside the question card
   holder.style.display = stacked ? 'block' : 'contents';
   stage.style.setProperty('--u', stage.clientWidth / 100 + 'px');
 }
