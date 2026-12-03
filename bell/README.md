@@ -8,6 +8,7 @@ class covered. Built from the kit in [johnshawler/50s](https://github.com/johnsh
 |---|---|---|
 | Slides 6–8 | https://johnshawler.com/medieval/6-8/ | 6 Stack the Voices · 7 Minstrel's Road · 8 Genre Fair |
 | Slide 9 | https://johnshawler.com/medieval/9/ | 9 The String Maker |
+| All slides (1–10) | https://johnshawler.com/medieval/1-10/ | 2 The Long Road · 3 Church or Court · 4 The Chant Cloister · 5 Guido’s Lines · 6–9 as above · 10 Loud or Soft |
 
 ## Daily use
 

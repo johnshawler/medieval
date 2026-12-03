@@ -86,6 +86,14 @@ button:disabled{cursor:default}
 .list .y .m{color:var(--good)} .list .n .m{color:var(--bad)}
 .list small{display:block;color:var(--soft)}
 .sheet.wide{max-width:1120px;padding:16px 20px}
+/* long bell ringers (more than 18 questions): a tighter card so it still fits one screen */
+.sheet.wide.dense{padding:12px 18px}
+.dense .cardhead h2{font-size:30px}
+.dense .score{font-size:24px;margin:2px 0}
+.dense .shot{font-size:16px;padding:6px 12px;margin:6px 0 2px}
+.dense .blk h3{font-size:14px;margin:5px 0 1px}
+.dense .blk li{font-size:12.5px;line-height:1.22;padding:2px 0}
+.dense .row{margin-top:6px!important}
 .cardhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 24px}
 .cardhead p{margin:2px 0}
 .shot{background:var(--mustard);border-radius:10px;padding:8px 14px;font:600 18px/1.25 "Fredoka";margin:10px 0 6px}
@@ -1892,7 +1900,7 @@ function showCard() {
     }).join('');
     return `<div class="blk"><h3>Slide ${g.slide} · ${esc(g.title)}</h3><ul>${items}</ul></div>`;
   }).join('');
-  $('#cardSheet').classList.add('wide');
+  $('#cardSheet').classList.add('wide'); $('#cardSheet').classList.toggle('dense', QS.length > 18);
   $('#cardSheet').innerHTML = `<div class="cardhead"><div><h2 class="fd">Score card</h2>
     <p><b>${esc(store.name)}</b> · ${esc(when)} · Attempt ${store.attempt}</p></div>
     <p class="score">${c} of ${n} correct · ${Math.round(c / n * 100)}%</p></div>

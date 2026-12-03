@@ -10,8 +10,6 @@
   "turnIn": "Take a screenshot here and attach it to your Schoology assignment.",
   "file": "Music_of_the_Medieval_Period.pptx",
   "noGame": {
-    "1": "title slide",
-    "12": "video playlist (one video per genre)",
-    "14": "review questions (Check your knowledge)"
+    "1": "title slide"
   }
 }
